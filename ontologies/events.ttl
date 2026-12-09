@@ -1,0 +1,99 @@
+# MODULE ÉVÉNEMENTS ET ACTIONS
+# Puisqu'un événement est un intervalle de temps. On écrit donc
+# "l'événement A est juste avant l'événement B".
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:   <http://example.org/> .
+@prefix cap:  <http://purl.org/capability/ontology/> .
+
+# Classes
+
+ex:Event a rdfs:Class ;
+    rdfs:subClassOf ex:Interval ;
+    rdfs:label "événement" ;
+    rdfs:comment "Ce qui se passe pendant une période, c'est un intervalle." .
+
+ex:LocalizedEvent a rdfs:Class ;
+    rdfs:subClassOf ex:Event ;
+    rdfs:label "événement sur place" ;
+    rdfs:comment "Événement qui se passe à un seul endroit, ses participants y sont." .
+
+ex:Stay a rdfs:Class ;
+    rdfs:subClassOf ex:LocalizedEvent ;
+    rdfs:label "séjour" ;
+    rdfs:comment "Quelque chose ou quelqu'un reste à un endroit." .
+
+ex:Action a rdfs:Class ;
+    rdfs:subClassOf ex:Event ;
+    rdfs:label "action" ;
+    rdfs:comment "Événement fait par un agent qui déclenche une de ses fonctions." .
+
+ex:MoveAction a rdfs:Class ;
+    rdfs:subClassOf ex:Action ;
+    rdfs:label "déplacement" ;
+    rdfs:comment "Aller d'un lieu à un autre." .
+
+ex:PickAction a rdfs:Class ;
+    rdfs:subClassOf ex:Action , ex:LocalizedEvent ;
+    rdfs:label "saisie" ;
+    rdfs:comment "Prendre un objet sur place." .
+
+ex:ReleaseAction a rdfs:Class ;
+    rdfs:subClassOf ex:Action , ex:LocalizedEvent ;
+    rdfs:label "dépose" ;
+    rdfs:comment "Poser un objet que l'on tenait sur place." .
+
+# Pour répondre à la consigne pour répondre à cela - If a thing has been taken by a robot and not released, it cannot be taken again.
+ex:ConflictingPick a rdfs:Class ;
+    rdfs:subClassOf ex:PickAction ;
+    rdfs:label "saisie impossible" ;
+    rdfs:comment "Saisie d'un objet que quelqu'un tient encore" .
+
+# Propriétés 
+ex:occursAt a rdf:Property ;
+    rdfs:domain ex:LocalizedEvent ; rdfs:range ex:Place ;
+    rdfs:label "a lieu à" ;
+    rdfs:comment "Le lieu d'un événement sur place." .
+
+ex:hasParticipant a rdf:Property ;
+    rdfs:domain ex:Event ;
+    rdfs:label "a pour participant" ;
+    rdfs:comment "Ce qui est présent dans l'événement." .
+
+ex:hasAgent a rdf:Property ;
+    rdfs:subPropertyOf ex:hasParticipant ;
+    rdfs:domain ex:Action ;
+    rdfs:label "a pour agent" ;
+    rdfs:comment "Celui qui fait l'action." .
+
+ex:hasPatient a rdf:Property ;
+    rdfs:subPropertyOf ex:hasParticipant ;
+    rdfs:domain ex:Action ;
+    rdfs:label "a pour objet" ;
+    rdfs:comment "L'objet de l'action, ce qui est pris ou posé." .
+
+ex:usesFunction a rdf:Property ;
+    rdfs:domain ex:Action ; rdfs:range cap:Function ;
+    rdfs:label "déclenche" ;
+    rdfs:comment "La fonction déclenchée par l'action." .
+
+ex:fromPlace a rdf:Property ;
+    rdfs:domain ex:MoveAction ; rdfs:range ex:Place ;
+    rdfs:label "part de" ;
+    rdfs:comment "Le lieu de départ du déplacement." .
+
+ex:toPlace a rdf:Property ;
+    rdfs:domain ex:MoveAction ; rdfs:range ex:Place ;
+    rdfs:label "va à" ;
+    rdfs:comment "Le lieu d'arrivée du déplacement." .
+
+ex:transports a rdf:Property ;
+    rdfs:domain ex:MoveAction ;
+    rdfs:label "transporte" ;
+    rdfs:comment "Un objet tenu pendant le déplacement." .
+
+ex:endsPick a rdf:Property ;
+    rdfs:domain ex:ReleaseAction ; rdfs:range ex:PickAction ;
+    rdfs:label "termine la saisie" ;
+    rdfs:comment "La saisie que cette dépose termine." .

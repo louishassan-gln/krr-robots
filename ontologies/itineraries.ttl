@@ -1,0 +1,41 @@
+# MODULE ITINÉRAIRES
+# Un itinéraire = la suite des endroits traversés pendant un déplacement.
+# Chaque étape est un « passage » : un événement sur place.
+#
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:   <http://example.org/> .
+
+ex:Itinerary a rdfs:Class ;
+    rdfs:label "itinéraire" ;
+    rdfs:comment "Le chemin suivi pendant un déplacement." .
+
+ex:Passage a rdfs:Class ;
+    rdfs:subClassOf ex:LocalizedEvent ;
+    rdfs:label "passage" ;
+    rdfs:comment "Une étape du chemin : un lieu, pendant un moment." .
+
+ex:followsItinerary a rdf:Property ;
+    rdfs:domain ex:MoveAction ; rdfs:range ex:Itinerary ;
+    rdfs:label "suit l'itinéraire" ;
+    rdfs:comment "Le chemin suivi par le déplacement." .
+
+ex:hasPassage a rdf:Property ;
+    rdfs:domain ex:Itinerary ; rdfs:range ex:Passage ;
+    rdfs:label "a pour étape" ;
+    rdfs:comment "Une étape du chemin." .
+
+ex:nextPassage a rdf:Property ;
+    rdfs:domain ex:Passage ; rdfs:range ex:Passage ;
+    rdfs:label "étape suivante" ;
+    rdfs:comment "L'étape qui vient juste après." .
+
+ex:overlapsWith a rdf:Property ;
+    rdfs:domain ex:Itinerary ; rdfs:range ex:Itinerary ;
+    rdfs:label "chevauche" ;
+    rdfs:comment "Même lieu au même moment : risque de collision. Déduit." .
+
+ex:crosses a rdf:Property ;
+    rdfs:domain ex:Itinerary ; rdfs:range ex:Itinerary ;
+    rdfs:label "croise" ;
+    rdfs:comment "Les robots échangent leurs places au même moment. Déduit." .

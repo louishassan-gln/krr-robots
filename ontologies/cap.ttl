@@ -1,0 +1,48 @@
+# MODULE FONCTIONS
+
+#
+@prefix az: <https://w3id.org/people/az/> .
+@prefix cap: <http://purl.org/capability/ontology/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix s4syst: <https://saref.etsi.org/saref4syst/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+cap: a owl:Ontology;
+     rdfs:label "Capability ontology";
+     rdfs:comment "An ontology for agent, tools, machines capabilities.";
+     dct:title "The capability ontology";
+     dct:created "2026-11-02T07:42:42+01:00"^^xsd:dateTime;
+     dct:creator az:me .
+
+cap:Capability a rdfs:Class;
+    rdfs:label "capacité" ;
+    rdfs:comment "Ce dont une machine est capable." .
+
+cap:HeatingCapability a rdfs:Class;
+    rdfs:subClassOf cap:Capability;
+    rdfs:label "capacité de chauffe" ;
+    rdfs:comment "Capacité à chauffer." .
+
+cap:hasCapacity a rdf:Property;
+    rdfs:range cap:Capability;
+    rdfs:label "a pour capacité" ;
+    rdfs:comment "Relie une machine à une de ses capacités." .
+
+cap:Function a rdfs:Class ;
+    rdfs:subClassOf cap:Capability ;
+    rdfs:label "fonction" ;
+    rdfs:comment "Capacité qu'on déclenche pour faire une action." .
+
+cap:PickingFunction a rdfs:Class ;
+    rdfs:subClassOf cap:Function ;
+    rdfs:label "fonction de saisie" ;
+    rdfs:comment "Savoir prendre et poser un objet." .
+
+cap:MovingFunction a rdfs:Class ;
+    rdfs:subClassOf cap:Function ;
+    rdfs:label "fonction de déplacement" ;
+    rdfs:comment "Savoir aller d'un lieu à un autre." .

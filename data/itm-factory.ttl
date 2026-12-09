@@ -1,0 +1,274 @@
+# L'exemple : un poste du matin à l'IT'm Factory. 
+#
+# Déroulement : 
+# 1. Le robot 1 va au stockage par le couloir ouest puis le couloir est ;
+# le robot 2 fait le chemin inverse au même moment : ils se croisent.
+# 2. Le robot 1 prend la pince de rechange au stockage et la pose à l'emballage.
+# 3. À l'emballage, le robot 2 prend une clé, puis essaie de prendre le pot n°42
+# pendant que le bras robotique le tient encore.
+#
+# Pas d'heures : on sait seulement dans quel ordre les événements se placent.
+# Déduit : ce que les règles trouvent seules.
+
+@prefix ex:   <http://example.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rcc:  <https://purl.org/region/rcc8/> .
+@prefix mont: <http://purl.org/machine/ontology/> .
+@prefix cap:  <http://purl.org/capability/ontology/> .
+
+# 
+# 1. LES LIEUX
+#
+# L'atelier a quatre zones et deux couloirs.
+# Les quatre zones (recharge, emballage, stockage, remplissage) sont
+# contre les murs de l'atelier.
+# Les deux couloirs (ouest et est) sont au milieu : ils ne touchent pas les murs.
+#
+# Ce qui se touche :
+# - la zone de recharge et la zone d'emballage touchent le couloir ouest ;
+# - le couloir ouest touche le couloir est ;
+# - la zone de stockage et la zone de remplissage touchent le couloir est ;
+# - la zone de stockage touche aussi la zone de remplissage.
+#
+# Pour aller de la recharge au stockage, un robot passe donc par
+# le couloir ouest, puis par le couloir est.
+
+ex:saintEtienne a ex:Place ; rdfs:label "Saint-Étienne" .
+
+ex:espaceFauriel a ex:Building ; rdfs:label "Espace Fauriel" ;
+    rcc:ntpp ex:saintEtienne ;
+    rcc:tppi ex:atelierItm . # l'atelier est au rez-de-chaussée, contre les murs
+
+ex:atelierItm a ex:Room ; rdfs:label "Atelier IT'm Factory" .
+
+ex:zoneRecharge a ex:Zone ; rdfs:label "Zone de recharge" ;
+    rcc:tpp ex:atelierItm ; # contre le mur de l'atelier
+    rcc:ec ex:couloirOuest ;
+    rcc:dc ex:zoneStockage .
+
+ex:zoneEmballage a ex:Zone ; rdfs:label "Zone d'emballage" ;
+    rcc:tpp ex:atelierItm ;
+    rcc:ec ex:couloirOuest .
+
+ex:zoneStockage a ex:Zone ; rdfs:label "Zone de stockage" ;
+    rcc:tpp ex:atelierItm ;
+    rcc:ec ex:couloirEst , ex:zoneRemplissage .
+
+ex:zoneRemplissage a ex:Zone ; rdfs:label "Zone de remplissage" ;
+    rcc:tpp ex:atelierItm ;
+    rcc:ec ex:couloirEst .
+
+ex:couloirOuest a ex:Corridor ; rdfs:label "Couloir ouest" ;
+    rcc:ntpp ex:atelierItm ; # au milieu : ne touche pas les murs
+    rcc:ec ex:couloirEst .
+
+ex:couloirEst a ex:Corridor ; rdfs:label "Couloir est" ;
+    rcc:ntpp ex:atelierItm .
+
+ex:champCamera a ex:Zone ; rdfs:label "Champ de la caméra du couloir est" ;
+    ex:isPartOf ex:atelierItm ;
+    rcc:po ex:couloirEst . # la caméra voit une partie du couloir est
+
+ex:celluleRemplisseuse a ex:Zone ; rdfs:label "Cellule de la remplisseuse" ;
+    rcc:eq ex:zoneRemplissage . # un deuxième nom pour la même zone
+
+ex:plateformeLoire a ex:LogisticPlatform ; rdfs:label "Plateforme logistique Loire" ;
+    rcc:ec ex:espaceFauriel . # juste à côté de l'Espace Fauriel
+
+ex:entrepotA a ex:Warehouse ; rdfs:label "Entrepôt A" ;
+    rcc:ntpp ex:plateformeLoire .
+    # Déduit - l'entrepôt A est séparé de l'Espace Fauriel (règle ntpp_ec du cours)
+    # Déduit - le couloir ouest est au cœur de Saint-Étienne (ntpp_tpp puis ntpp_ntpp)
+
+
+# 2. LES MACHINES ET LEURS FONCTIONS
+
+ex:ligneYaourts a mont:ProductionLine ; rdfs:label "Ligne de yaourts" ;
+    mont:hasInputMachine ex:magasinPots ;
+    mont:hasOutputMachine ex:operculeuse ;
+    mont:hasMachine ex:remplisseuse , ex:brasRobot .
+    # Déduit - la ligne sait saisir, grâce au bras robotique
+
+ex:magasinPots a mont:StaticMachine ; rdfs:label "Magasin de pots (M1 dans l'exercice du cours)" ;
+    mont:hasOutputArea ex:sortieMagasin .
+
+ex:remplisseuse a mont:StaticMachine ; rdfs:label "Remplisseuse (M2)" ;
+    mont:isDirectlyDownstreamTo ex:magasinPots ;
+    mont:hasInputArea ex:entreeRemplisseuse ;
+    mont:hasOutputArea ex:sortieRemplisseuse .
+
+ex:brasRobot a mont:RoboticArm , mont:StaticMachine ; rdfs:label "Bras robotique (M3)" ;
+    mont:isDirectlyDownstreamTo ex:remplisseuse ;
+    mont:hasInputArea ex:entreeBras ;
+    mont:hasOutputArea ex:sortieBras ;
+    cap:hasCapacity ex:pinceBras .
+
+ex:operculeuse a mont:StaticMachine ; rdfs:label "Operculeuse (M4)" ;
+    mont:isDirectlyDownstreamTo ex:brasRobot ;
+    mont:hasInputArea ex:entreeOperculeuse ;
+    cap:hasCapacity ex:chauffeOperculeuse .
+    # Déduit - la sortie de chaque machine est reliée à l'entrée de la suivante
+    # Déduit - l'operculeuse vient après le magasin de pots (transitivité de « vient après »)
+
+ex:robot1 a mont:Robot ; rdfs:label "Robot mobile 1" ;
+    cap:hasCapacity ex:deplacementRobot1 , ex:pinceRobot1 .
+    # Déduit - robot mobile et robot preneur
+
+ex:robot2 a mont:Robot ; rdfs:label "Robot mobile 2" ;
+    cap:hasCapacity ex:deplacementRobot2 , ex:pinceRobot2 .
+
+ex:deplacementRobot1  a cap:MovingFunction ;    rdfs:label "Déplacement du robot 1" .
+ex:pinceRobot1        a cap:PickingFunction ;   rdfs:label "Pince du robot 1" .
+ex:deplacementRobot2  a cap:MovingFunction ;    rdfs:label "Déplacement du robot 2" .
+ex:pinceRobot2        a cap:PickingFunction ;   rdfs:label "Pince du robot 2" .
+ex:pinceBras          a cap:PickingFunction ;   rdfs:label "Pince du bras robotique" .
+ex:chauffeOperculeuse a cap:HeatingCapability ; rdfs:label "Chauffe de l'operculeuse (pour fermer les pots)" .
+
+ex:pinceRechange a mont:Tool ;    rdfs:label "Pince de rechange du bras robotique" .
+ex:cle           a mont:Tool ;    rdfs:label "Clé" .
+ex:pot42         a mont:Product ; rdfs:label "Pot n°42" .
+
+# 3. LES ÉVÉNEMENTS
+# Chaque événement est un intervalle : on le place directement par
+# rapport aux autres avec les relations d'Allen.
+
+ex:posteMatin a ex:Interval ; rdfs:label "Poste du matin" ;
+    ex:contains ex:robot1VersStockage , ex:robot2VersEmballage , ex:robot1VersEmballage .
+
+ex:photoCamera a ex:Interval ; rdfs:label "Photo prise par la caméra du couloir est" ;
+    ex:during ex:chemin1CouloirEst , ex:chemin2CouloirEst . # on voit les deux robots dans le couloir est
+
+ex:maintenant a ex:Interval ; rdfs:label "Maintenant (moment où l'on pose la question)" ;
+    ex:during ex:pinceAEmballage .
+
+# Qui est où au début du poste 
+ex:rechargeRobot1 a ex:Stay ; rdfs:label "Le robot 1 se recharge" ;
+    ex:hasParticipant ex:robot1 ;
+    ex:occursAt ex:zoneRecharge ;
+    ex:starts ex:posteMatin ;
+    ex:meets ex:robot1VersStockage .
+
+ex:pinceAuStockage a ex:Stay ; rdfs:label "La pince de rechange est rangée au stockage" ;
+    ex:hasParticipant ex:pinceRechange ;
+    ex:occursAt ex:zoneStockage ;
+    ex:meets ex:prisePince .
+
+ex:cleAEmballage a ex:Stay ; rdfs:label "La clé est posée à l'emballage" ;
+    ex:hasParticipant ex:cle ;
+    ex:occursAt ex:zoneEmballage ;
+    ex:meets ex:priseCle .
+
+ex:brasAEmballage a ex:Stay ; rdfs:label "Le bras robotique est à l'emballage (il ne bouge jamais)" ;
+    ex:hasParticipant ex:brasRobot ;
+    ex:occursAt ex:zoneEmballage ;
+    ex:equals ex:posteMatin .
+
+# Déplacement 1 : le robot 1 va au stockage 
+ex:robot1VersStockage a ex:MoveAction ; rdfs:label "Le robot 1 va au stockage" ;
+    ex:usesFunction ex:deplacementRobot1 ; # Déduit - l'agent est le robot 1
+    ex:toPlace ex:zoneStockage ; # Déduit - il part de la zone de recharge
+    ex:followsItinerary ex:chemin1 .
+
+ex:chemin1 a ex:Itinerary ; rdfs:label "Chemin du robot 1 vers le stockage" ;
+    ex:hasPassage ex:chemin1Recharge , ex:chemin1CouloirOuest , ex:chemin1CouloirEst , ex:chemin1Stockage .
+
+ex:chemin1Recharge a ex:Passage ; rdfs:label "Robot 1 dans la zone de recharge" ;
+    ex:occursAt ex:zoneRecharge ; ex:nextPassage ex:chemin1CouloirOuest ;
+    ex:starts ex:robot1VersStockage .
+ex:chemin1CouloirOuest a ex:Passage ; rdfs:label "Robot 1 dans le couloir ouest" ;
+    ex:occursAt ex:couloirOuest ; ex:nextPassage ex:chemin1CouloirEst ;
+    ex:overlaps ex:chemin2CouloirEst . # encore dans le couloir ouest quand le robot 2 entre dans le couloir est
+ex:chemin1CouloirEst a ex:Passage ; rdfs:label "Robot 1 dans le couloir est" ;
+    ex:occursAt ex:couloirEst ; ex:nextPassage ex:chemin1Stockage ;
+    ex:overlaps ex:chemin2CouloirOuest .
+ex:chemin1Stockage a ex:Passage ; rdfs:label "Robot 1 dans la zone de stockage" ;
+    ex:occursAt ex:zoneStockage ;
+    ex:finishes ex:robot1VersStockage .
+    # Déduit - le robot 1 est présent à chaque étape
+
+# Déplacement 2 : le robot 2 va à l'emballage (sens inverse) 
+ex:robot2VersEmballage a ex:MoveAction ; rdfs:label "Le robot 2 va à l'emballage" ;
+    ex:hasAgent ex:robot2 ;
+    ex:fromPlace ex:zoneRemplissage ;
+    ex:toPlace ex:zoneEmballage ;
+    ex:followsItinerary ex:chemin2 .
+
+ex:chemin2 a ex:Itinerary ; rdfs:label "Chemin du robot 2 vers l'emballage" ;
+    ex:hasPassage ex:chemin2Remplissage , ex:chemin2CouloirEst , ex:chemin2CouloirOuest , ex:chemin2Emballage .
+
+ex:chemin2Remplissage a ex:Passage ; rdfs:label "Robot 2 dans la zone de remplissage" ;
+    ex:occursAt ex:zoneRemplissage ; ex:nextPassage ex:chemin2CouloirEst .
+ex:chemin2CouloirEst a ex:Passage ; rdfs:label "Robot 2 dans le couloir est" ;
+    ex:occursAt ex:couloirEst ; ex:nextPassage ex:chemin2CouloirOuest ;
+    ex:during ex:robot2VersEmballage ;
+    ex:overlaps ex:chemin1CouloirEst . # encore dans le couloir est quand le robot 1 y entre
+ex:chemin2CouloirOuest a ex:Passage ; rdfs:label "Robot 2 dans le couloir ouest" ;
+    ex:occursAt ex:couloirOuest ; ex:nextPassage ex:chemin2Emballage .
+ex:chemin2Emballage a ex:Passage ; rdfs:label "Robot 2 dans la zone d'emballage" ;
+    ex:occursAt ex:zoneEmballage .
+    # Déduit - les chemins 1 et 2 se chevauchent : deux robots dans le couloir est en même temps
+    # Déduit - les chemins 1 et 2 se croisent : ouest -> est contre est -> ouest
+
+ex:attenteRobot2 a ex:Stay ; rdfs:label "Le robot 2 attend à l'emballage" ;
+    ex:hasParticipant ex:robot2 ; # Déduit - le lieu : la zone d'emballage
+    ex:metBy ex:robot2VersEmballage ;
+    ex:finishes ex:posteMatin .
+
+# Le robot 1 va chercher la pince de rechange et l'apporte au bras robotique 
+ex:prisePince a ex:PickAction ; rdfs:label "Le robot 1 prend la pince de rechange" ;
+    ex:usesFunction ex:pinceRobot1 ; # Déduit - l'agent est le robot 1
+    ex:hasPatient ex:pinceRechange ; # Déduit - cela se passe au stockage
+    ex:metBy ex:robot1VersStockage ;
+    ex:meets ex:robot1VersEmballage .
+
+ex:robot1VersEmballage a ex:MoveAction ; rdfs:label "Le robot 1 va à l'emballage" ;
+    ex:usesFunction ex:deplacementRobot1 ;  # Déduit - il part du stockage
+    ex:toPlace ex:zoneEmballage ; # Déduit - il transporte la pince
+    ex:followsItinerary ex:chemin3 .
+
+ex:chemin3 a ex:Itinerary ; rdfs:label "Chemin du robot 1 vers l'emballage" ;
+    ex:hasPassage ex:chemin3Stockage , ex:chemin3CouloirEst , ex:chemin3CouloirOuest , ex:chemin3Emballage .
+
+ex:chemin3Stockage a ex:Passage ; rdfs:label "Robot 1 dans la zone de stockage" ;
+    ex:occursAt ex:zoneStockage ; ex:nextPassage ex:chemin3CouloirEst ;
+    ex:starts ex:robot1VersEmballage .
+ex:chemin3CouloirEst a ex:Passage ; rdfs:label "Robot 1 dans le couloir est" ;
+    ex:occursAt ex:couloirEst ; ex:nextPassage ex:chemin3CouloirOuest .
+ex:chemin3CouloirOuest a ex:Passage ; rdfs:label "Robot 1 dans le couloir ouest" ;
+    ex:occursAt ex:couloirOuest ; ex:nextPassage ex:chemin3Emballage .
+ex:chemin3Emballage a ex:Passage ; rdfs:label "Robot 1 dans la zone d'emballage" ;
+    ex:occursAt ex:zoneEmballage .
+    # Déduit - la pince est présente à chaque étape
+
+ex:posePince a ex:ReleaseAction ; rdfs:label "Le robot 1 pose la pince à l'emballage" ;
+    ex:endsPick ex:prisePince ; # Déduit - l'agent, l'objet et le lieu
+    ex:metBy ex:robot1VersEmballage .
+
+ex:pinceAEmballage a ex:Stay ; rdfs:label "La pince attend près du bras robotique" ;
+    ex:hasParticipant ex:pinceRechange ; # Déduit - le lieu : la zone d'emballage
+    ex:metBy ex:posePince .
+
+# Dans la zone d'emballage 
+ex:priseCle a ex:PickAction ; rdfs:label "Le robot 2 prend la clé" ;
+    ex:hasAgent ex:robot2 ;
+    ex:hasPatient ex:cle ;
+    ex:occursAt ex:zoneEmballage ;
+    ex:during ex:attenteRobot2 .
+
+ex:prisePotBras a ex:PickAction ; rdfs:label "Le bras robotique prend le pot n°42" ;
+    ex:usesFunction ex:pinceBras ;
+    ex:hasPatient ex:pot42 ;
+    ex:occursAt ex:zoneEmballage ;
+    ex:during ex:attenteRobot2 ;
+    ex:before ex:prisePotRobot2 .
+
+ex:prisePotRobot2 a ex:PickAction ; rdfs:label "Le robot 2 prend le pot n°42" ;
+    ex:hasAgent ex:robot2 ; # Déduit - saisie impossible :
+    ex:hasPatient ex:pot42 ; # le bras robotique tient encore le pot
+    ex:occursAt ex:zoneEmballage ;
+    ex:before ex:posePotBras .
+
+ex:posePotBras a ex:ReleaseAction ; rdfs:label "Le bras robotique pose le pot n°42 dans l'operculeuse" ;
+    ex:usesFunction ex:pinceBras ;
+    ex:endsPick ex:prisePotBras ;
+    ex:occursAt ex:zoneEmballage .

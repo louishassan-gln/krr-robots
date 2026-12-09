@@ -1,0 +1,54 @@
+# MODULE ESPACE : les 8 relations RCC8
+
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rcc: <https://purl.org/region/rcc8/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+rcc: a owl:Ontology;
+    rdfs:label "The RCC8 ontology";
+    rdfs:comment "Module ESPACE : comment deux régions se placent l'une par rapport à l'autre." .
+
+rcc:Region a rdfs:Class;
+    rdfs:label "region" , "région" ;
+    rdfs:comment "Une portion d'espace d'un seul tenant." .
+
+rcc:dc a rdf:Property ;
+    rdfs:label "disconnected" , "séparé" ;
+    rdfs:comment "Les deux régions ne se touchent pas." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .
+
+rcc:ec a rdf:Property ;
+    rdfs:label "externally connected" , "voisin" ;
+    rdfs:comment "Les deux régions se touchent par le bord, sans se recouvrir." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .
+
+rcc:po a rdf:Property ;
+    rdfs:label "partially overlapping" , "se recouvrent en partie" ;
+    rdfs:comment "Les deux régions se recouvrent en partie." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .
+
+rcc:eq a rdf:Property ;
+    rdfs:label "equal" , "identique" ;
+    rdfs:comment "Les deux régions occupent le même espace." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .
+
+rcc:tpp a rdf:Property ;
+    rdfs:label "tangential proper part" , "dedans, contre le bord" ;
+    rdfs:comment "A est dans B et touche son bord.Son inverse est rcc:tppi." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .
+
+rcc:tppi a rdf:Property ;
+    rdfs:label "tangential proper part inverse" , "contient, contre le bord" ;
+    rdfs:comment "B est dans A et touche son bord. Son inverse est rcc:tpp." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .
+
+rcc:ntpp a rdf:Property ;
+    rdfs:label "non-tangential proper part" , "au cœur de" ;
+    rdfs:comment "A est dans B sans toucher son bord. Son inverse est rcc:ntppi." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .
+
+rcc:ntppi a rdf:Property ;
+    rdfs:label "non-tangential proper part inverse" , "contient en son cœur" ;
+    rdfs:comment "B est dans A sans toucher son bord. Son inverse est rcc:ntpp." ;
+    rdfs:domain rcc:Region; rdfs:range rcc:Region .

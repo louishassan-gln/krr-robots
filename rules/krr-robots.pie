@@ -1,0 +1,528 @@
+
+// Sommaire
+//   1. RDFS
+//   2. Temps : inverses et compositions d'Allen
+//   3. Espace : symétries, inverses et compositions RCC8
+//   4. Machines et fonctions 
+//   5. Événements et actions                         
+//   6. Itinéraires                                                                              total : 62
+
+
+Prefices
+{
+    rdf  : http://www.w3.org/1999/02/22-rdf-syntax-ns#
+    rdfs : http://www.w3.org/2000/01/rdf-schema#
+    ex   : http://example.org/
+    rcc  : https://purl.org/region/rcc8/
+    mont : http://purl.org/machine/ontology/
+    cap  : http://purl.org/capability/ontology/
+}
+
+Axioms
+{
+}
+
+Rules
+{
+
+// =====================================================================
+// 1. RDFS
+// =====================================================================
+
+// Le domaine d'une propriété donne le type du sujet.
+Id: rdfs2
+    p  <rdfs:domain>  c
+    x  p              y
+    ------------------------------------
+    x  <rdf:type>     c
+
+// Le codomaine (range) d'une propriété donne le type de l'objet.
+Id: rdfs3
+    p  <rdfs:range>  c
+    x  p             y
+    ------------------------------------
+    y  <rdf:type>    c
+
+// Une sous-propriété d'une sous-propriété est une sous-propriété.
+Id: rdfs5
+    p  <rdfs:subPropertyOf>  q
+    q  <rdfs:subPropertyOf>  r
+    ------------------------------------
+    p  <rdfs:subPropertyOf>  r
+
+// Ce qui est vrai avec une sous-propriété l'est avec la propriété
+// plus générale. Ex. : A juste avant B  =>  A précède B.
+Id: rdfs7
+    p  <rdfs:subPropertyOf>  q
+    x  p                     y
+    ------------------------------------
+    x  q                     y
+
+// Une instance d'une sous-classe est une instance de la classe.
+// Ex. : un robot mobile est un robot.
+Id: rdfs9
+    c  <rdfs:subClassOf>  d
+    x  <rdf:type>         c
+    ------------------------------------
+    x  <rdf:type>         d
+
+// Une sous-classe d'une sous-classe est une sous-classe.
+Id: rdfs11
+    c  <rdfs:subClassOf>  d
+    d  <rdfs:subClassOf>  e
+    ------------------------------------
+    c  <rdfs:subClassOf>  e
+
+// =====================================================================
+// 2. TEMPS : RELATIONS D'ALLEN
+// 2a. Inverses : si A est avant B, alors B est après A. Une règle par
+// relation (13 règles). « equals » est sa propre inverse.
+// =====================================================================
+
+// A avant B  =>  B après A
+Id: inverse_before
+    x  <ex:before>  y
+    ------------------------------------
+    y  <ex:after>   x
+
+// A après B  =>  B avant A
+Id: inverse_after
+    x  <ex:after>   y
+    ------------------------------------
+    y  <ex:before>  x
+
+// A juste avant B  =>  B juste après A
+Id: inverse_meets
+    x  <ex:meets>  y
+    ------------------------------------
+    y  <ex:metBy>  x
+
+// A juste après B  =>  B juste avant A
+Id: inverse_metBy
+    x  <ex:metBy>  y
+    ------------------------------------
+    y  <ex:meets>  x
+
+// A chevauche B  =>  B est chevauché par A
+Id: inverse_overlaps
+    x  <ex:overlaps>      y
+    ------------------------------------
+    y  <ex:overlappedBy>  x
+
+// A est chevauché par B  =>  B chevauche A
+Id: inverse_overlappedBy
+    x  <ex:overlappedBy>  y
+    ------------------------------------
+    y  <ex:overlaps>      x
+
+// A commence B  =>  B est commencé par A
+Id: inverse_starts
+    x  <ex:starts>     y
+    ------------------------------------
+    y  <ex:startedBy>  x
+
+// A est commencé par B  =>  B commence A
+Id: inverse_startedBy
+    x  <ex:startedBy>  y
+    ------------------------------------
+    y  <ex:starts>     x
+
+// A pendant B  =>  B contient A
+Id: inverse_during
+    x  <ex:during>    y
+    ------------------------------------
+    y  <ex:contains>  x
+
+// A contient B  =>  B pendant A
+Id: inverse_contains
+    x  <ex:contains>  y
+    ------------------------------------
+    y  <ex:during>    x
+
+// A termine B  =>  B est terminé par A
+Id: inverse_finishes
+    x  <ex:finishes>    y
+    ------------------------------------
+    y  <ex:finishedBy>  x
+
+// A est terminé par B  =>  B termine A
+Id: inverse_finishedBy
+    x  <ex:finishedBy>  y
+    ------------------------------------
+    y  <ex:finishes>    x
+
+// A égale B  =>  B égale A
+Id: inverse_equals
+    x  <ex:equals>  y
+    ------------------------------------
+    y  <ex:equals>  x
+
+// 2b. Compositions : si on sait comment A se place par rapport à B, et B
+// par rapport à C, on en déduit comment A se place par rapport à C.
+
+// Transitivité de « avant » (cours). A=[0,2] B=[3,5] C=[6,8].
+Id: before_before
+    a  <ex:before>  b
+    b  <ex:before>  c
+    ------------------------------------
+    a  <ex:before>  c
+
+// Juste avant + juste avant => avant (cours). A=[0,2] B=[2,4] C=[4,6] :
+// entre A et C il y a B, donc un trou.
+Id: meets_meets
+    a  <ex:meets>   b
+    b  <ex:meets>   c
+    ------------------------------------
+    a  <ex:before>  c
+
+// Avant + juste avant => avant. A=[0,1] B=[2,4] C=[4,6].
+Id: before_meets
+    a  <ex:before>  b
+    b  <ex:meets>   c
+    ------------------------------------
+    a  <ex:before>  c
+
+// Juste avant + avant => avant. A=[0,2] B=[2,4] C=[5,6].
+Id: meets_before
+    a  <ex:meets>   b
+    b  <ex:before>  c
+    ------------------------------------
+    a  <ex:before>  c
+
+// Transitivité de « pendant ». A=[3,4] B=[2,5] C=[0,9].
+Id: during_during
+    a  <ex:during>  b
+    b  <ex:during>  c
+    ------------------------------------
+    a  <ex:during>  c
+
+// Commence + pendant => pendant (cours). A=[3,4] B=[3,6] C=[0,9].
+Id: starts_during
+    a  <ex:starts>  b
+    b  <ex:during>  c
+    ------------------------------------
+    a  <ex:during>  c
+
+// Pendant + juste avant => avant (cours). A=[2,4] B=[1,6] C=[6,9].
+Id: during_meets
+    a  <ex:during>  b
+    b  <ex:meets>   c
+    ------------------------------------
+    a  <ex:before>  c
+
+// Est terminé par + commence => chevauche (cours).
+// A=[0,10] B=[6,10] C=[6,12].
+Id: finishedBy_starts
+    a  <ex:finishedBy>  b
+    b  <ex:starts>      c
+    ------------------------------------
+    a  <ex:overlaps>    c
+
+// =====================================================================
+// 3. ESPACE : RELATIONS RCC8
+// 3a. Symétries et inverses (8 règles). Si A touche B, B touche A ;
+// si A est dans B (contre le bord), B contient A.
+// =====================================================================
+
+// A séparé de B  =>  B séparé de A
+Id: symmetric_dc
+    x  <rcc:dc>  y
+    ------------------------------------
+    y  <rcc:dc>  x
+
+// A voisin de B  =>  B voisin de A
+Id: symmetric_ec
+    x  <rcc:ec>  y
+    ------------------------------------
+    y  <rcc:ec>  x
+
+// A recouvre en partie B  =>  B recouvre en partie A
+Id: symmetric_po
+    x  <rcc:po>  y
+    ------------------------------------
+    y  <rcc:po>  x
+
+// A identique à B  =>  B identique à A
+Id: symmetric_eq
+    x  <rcc:eq>  y
+    ------------------------------------
+    y  <rcc:eq>  x
+
+// A dans B, contre le bord  =>  B contient A, contre le bord
+Id: inverse_tpp
+    x  <rcc:tpp>   y
+    ------------------------------------
+    y  <rcc:tppi>  x
+
+// A contient B, contre le bord  =>  B dans A, contre le bord
+Id: inverse_tppi
+    x  <rcc:tppi>  y
+    ------------------------------------
+    y  <rcc:tpp>   x
+
+// A au cœur de B  =>  B contient A en son cœur
+Id: inverse_ntpp
+    x  <rcc:ntpp>   y
+    ------------------------------------
+    y  <rcc:ntppi>  x
+
+// A contient B en son cœur  =>  B au cœur de A
+Id: inverse_ntppi
+    x  <rcc:ntppi>  y
+    ------------------------------------
+    y  <rcc:ntpp>   x
+
+// 3b. Compositions RCC8 : toutes celles qui ont une réponse unique
+// (sans compter « identique à »). Avec les inverses, cela couvre les
+// 12 cases à réponse unique du tableau de composition.
+
+// Au cœur de + au cœur de => au cœur de (cours).
+Id: ntpp_ntpp
+    a  <rcc:ntpp>  b
+    b  <rcc:ntpp>  c
+    ------------------------------------
+    a  <rcc:ntpp>  c
+
+// Au cœur de B, et B contre le bord de C => A au cœur de C.
+Id: ntpp_tpp
+    a  <rcc:ntpp>  b
+    b  <rcc:tpp>   c
+    ------------------------------------
+    a  <rcc:ntpp>  c
+
+// A contre le bord de B, et B au cœur de C => A au cœur de C (cours).
+Id: tpp_ntpp
+    a  <rcc:tpp>   b
+    b  <rcc:ntpp>  c
+    ------------------------------------
+    a  <rcc:ntpp>  c
+
+// A dans B, et B séparé de C => A séparé de C.
+Id: ntpp_dc
+    a  <rcc:ntpp>  b
+    b  <rcc:dc>    c
+    ------------------------------------
+    a  <rcc:dc>    c
+
+// Même chose quand A touche le bord de B.
+Id: tpp_dc
+    a  <rcc:tpp>  b
+    b  <rcc:dc>   c
+    ------------------------------------
+    a  <rcc:dc>   c
+
+// A au cœur de B, et B touche C => A ne peut pas toucher C (cours).
+Id: ntpp_ec
+    a  <rcc:ntpp>  b
+    b  <rcc:ec>    c
+    ------------------------------------
+    a  <rcc:dc>    c
+
+// 3c. « Fait partie de ». Le cours montre que A dans B (contre le bord) et
+// B dans C (contre le bord) donne « contre le bord OU au cœur » : aucune
+// règle RCC8 ne peut conclure. Mais dans les deux cas, A fait partie de C.
+// C'est à cela que sert ex:isPartOf.
+
+// Une partie d'une partie est une partie.
+Id: part_of_transitive
+    a  <ex:isPartOf>  b
+    b  <ex:isPartOf>  c
+    ------------------------------------
+    a  <ex:isPartOf>  c
+
+// =====================================================================
+// 4. MACHINES ET FONCTIONS
+// =====================================================================
+
+// « Vient après » est transitive
+Id: downstream_transitive
+    a  <mont:isDownstreamTo>  b
+    b  <mont:isDownstreamTo>  c
+    ------------------------------------
+    a  <mont:isDownstreamTo>  c
+
+// Consigne : dans une ligne, si M2 vient juste après M1, la sortie de M1
+// est reliée à l'entrée de M2.
+Id: output_feeds_next_input
+    m2  <mont:isDirectlyDownstreamTo>  m1
+    m1  <mont:hasOutputArea>           o
+    m2  <mont:hasInputArea>            i
+    ------------------------------------
+    o   <mont:feeds>                   i
+
+// Une machine qui sait se déplacer est une machine mobile.
+Id: mobile_machine
+    m  <cap:hasCapacity>  f
+    f  <rdf:type>         <cap:MovingFunction>
+    ------------------------------------
+    m  <rdf:type>         <mont:MobileMachine>
+
+// Un robot qui est une machine mobile est un robot mobile.
+Id: mobile_robot
+    m  <rdf:type>  <mont:Robot>
+    m  <rdf:type>  <mont:MobileMachine>
+    ------------------------------------
+    m  <rdf:type>  <mont:MobileRobot>
+
+// Un robot qui sait saisir est un robot preneur.
+Id: picking_robot
+    m  <rdf:type>         <mont:Robot>
+    m  <cap:hasCapacity>  f
+    f  <rdf:type>         <cap:PickingFunction>
+    ------------------------------------
+    m  <rdf:type>         <mont:PickingRobot>
+
+// Une ligne sait faire ce que savent faire ses machines.
+Id: line_can_do_what_its_machines_do
+    l  <rdf:type>         <mont:ProductionLine>
+    l  <mont:hasMachine>  m
+    m  <cap:hasCapacity>  f
+    ------------------------------------
+    l  <cap:hasCapacity>  f
+
+// =====================================================================
+// 5. ÉVÉNEMENTS ET ACTIONS
+// Un robot est à un endroit pendant un « événement sur place » dont il est
+// participant. Les règles ci-dessous retrouvent les endroits, les agents et
+// les objets que les données ne disent pas.
+// =====================================================================
+
+// Une action déclenche une fonction : la machine qui a cette fonction est
+// l'agent de l'action.
+Id: agent_from_function
+    a  <ex:usesFunction>  f
+    m  <cap:hasCapacity>  f
+    ------------------------------------
+    a  <ex:hasAgent>      m
+
+// Consigne (avant le déplacement) : un robot part de l'endroit où il était
+// juste avant de partir.
+Id: departure_place
+    e  <rdf:type>           <ex:LocalizedEvent>
+    e  <ex:occursAt>        p
+    e  <ex:hasParticipant>  r
+    e  <ex:meets>           m
+    m  <rdf:type>           <ex:MoveAction>
+    m  <ex:hasAgent>        r
+    ------------------------------------
+    m  <ex:fromPlace>       p
+
+// Consigne (après le déplacement) : ce que fait le robot juste après son
+// arrivée se passe au lieu d'arrivée.
+Id: arrival_place
+    m  <ex:toPlace>         p
+    m  <ex:hasAgent>        r
+    m  <ex:meets>           e
+    e  <rdf:type>           <ex:LocalizedEvent>
+    e  <ex:hasParticipant>  r
+    ------------------------------------
+    e  <ex:occursAt>        p
+
+// Une chose qui « reste » juste après un événement sur place reste au même
+// endroit. Ex. : un objet posé reste là où il a été posé (consigne).
+Id: stay_where_it_was
+    e  <ex:occursAt>        p
+    e  <ex:hasParticipant>  x
+    e  <ex:meets>           s
+    s  <rdf:type>           <ex:Stay>
+    s  <ex:hasParticipant>  x
+    ------------------------------------
+    s  <ex:occursAt>        p
+
+// Consigne : on ne pose un objet qu'après l'avoir pris.
+Id: pick_before_release
+    d  <ex:endsPick>  k
+    ------------------------------------
+    k  <ex:precedes>  d
+
+// Celui qui pose l'objet est celui qui l'a pris.
+Id: release_same_agent
+    d  <ex:endsPick>  k
+    k  <ex:hasAgent>  r
+    ------------------------------------
+    d  <ex:hasAgent>  r
+
+// On pose l'objet que l'on a pris.
+Id: release_same_object
+    d  <ex:endsPick>    k
+    k  <ex:hasPatient>  o
+    ------------------------------------
+    d  <ex:hasPatient>  o
+
+// Consigne : un robot qui a pris un objet et ne l'a pas encore posé
+// l'emporte avec lui quand il se déplace.
+Id: transport
+    m  <rdf:type>       <ex:MoveAction>
+    m  <ex:hasAgent>    r
+    k  <ex:hasAgent>    r
+    k  <ex:hasPatient>  o
+    d  <ex:endsPick>    k
+    k  <ex:precedes>    m
+    m  <ex:precedes>    d
+    ------------------------------------
+    m  <ex:transports>  o
+
+// Consigne : un objet pris et pas encore posé ne peut pas être repris.
+// Si les données disent le contraire, on marque la saisie comme impossible.
+Id: conflicting_pick
+    k1  <ex:hasPatient>  o
+    d   <ex:endsPick>    k1
+    k2  <rdf:type>       <ex:PickAction>
+    k2  <ex:hasPatient>  o
+    k1  <ex:precedes>    k2
+    k2  <ex:precedes>    d
+    ------------------------------------
+    k2  <rdf:type>       <ex:ConflictingPick>
+
+// =====================================================================
+// 6. ITINÉRAIRES
+// =====================================================================
+
+// Une étape se termine quand la suivante commence.
+Id: next_passage_meets
+    p  <ex:nextPassage>  q
+    ------------------------------------
+    p  <ex:meets>        q
+
+// Le robot qui se déplace est présent à chaque étape de son chemin.
+Id: robot_in_each_passage
+    m   <ex:hasAgent>          r
+    m   <ex:followsItinerary>  it
+    it  <ex:hasPassage>        p
+    ------------------------------------
+    p   <ex:hasParticipant>    r
+
+// Un objet transporté passe par les mêmes endroits que le robot.
+Id: carried_object_in_each_passage
+    m   <ex:transports>        o
+    m   <ex:followsItinerary>  it
+    it  <ex:hasPassage>        p
+    ------------------------------------
+    p   <ex:hasParticipant>    o
+
+// Deux chemins se chevauchent s'ils passent au même endroit au même moment.
+Id: itineraries_overlap
+    it1  <ex:hasPassage>    p1
+    p1   <ex:occursAt>      z
+    it2  <ex:hasPassage>    p2
+    p2   <ex:occursAt>      z
+    p1   <ex:coOccursWith>  p2
+    ------------------------------------
+    it1  <ex:overlapsWith>  it2
+
+// Deux chemins se croisent si l'un va de X à Y pendant que l'autre va
+// de Y à X : ils échangent leurs places au même moment.
+Id: itineraries_cross
+    it1  <ex:hasPassage>    a1
+    a1   <ex:occursAt>      x
+    a1   <ex:nextPassage>   b1
+    b1   <ex:occursAt>      y
+    it2  <ex:hasPassage>    a2
+    a2   <ex:occursAt>      y
+    a2   <ex:nextPassage>   b2
+    b2   <ex:occursAt>      x
+    a1   <ex:coOccursWith>  a2
+    b1   <ex:coOccursWith>  b2
+    ------------------------------------
+    it1  <ex:crosses>       it2
+}

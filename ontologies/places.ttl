@@ -1,0 +1,52 @@
+# MODULE LIEUX : les sortes de lieux et la relation « fait partie de »
+#
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:   <http://example.org/> .
+@prefix rcc:  <https://purl.org/region/rcc8/> .
+
+# Sortes de lieux
+ex:Place a rdfs:Class ;
+    rdfs:subClassOf rcc:Region ;
+    rdfs:label "lieu" ;
+    rdfs:comment "Une région qui a un nom et un usage." .
+
+ex:Building a rdfs:Class ;
+    rdfs:subClassOf ex:Place ;
+    rdfs:label "bâtiment" ;
+    rdfs:comment "Une construction fermée." .
+
+ex:Warehouse a rdfs:Class ;
+    rdfs:subClassOf ex:Building ;
+    rdfs:label "entrepôt" ;
+    rdfs:comment "Un bâtiment qui sert à stocker." .
+
+ex:LogisticPlatform a rdfs:Class ;
+    rdfs:subClassOf ex:Place ;
+    rdfs:label "plateforme logistique" ;
+    rdfs:comment "Un site de transit des marchandises, il peut contenir des entrepôts." .
+
+ex:Room a rdfs:Class ;
+    rdfs:subClassOf ex:Place ;
+    rdfs:label "salle" ;
+    rdfs:comment "Un espace fermé par des murs, dans un bâtiment." .
+
+ex:Zone a rdfs:Class ;
+    rdfs:subClassOf ex:Place ;
+    rdfs:label "zone" ;
+    rdfs:comment "Une partie d'une salle, définie par son usage." .
+
+ex:Corridor a rdfs:Class ;
+    rdfs:subClassOf ex:Zone ;
+    rdfs:label "couloir" ;
+    rdfs:comment "Une zone où l'on circule." .
+
+# Relations 
+ex:isPartOf a rdf:Property ;
+    rdfs:label "fait partie de" ;
+    rdfs:comment "A est entièrement dans B (la « sous-partie » de la consigne)." ;
+    rdfs:domain rcc:Region ; rdfs:range rcc:Region .
+
+rcc:tpp  rdfs:subPropertyOf ex:isPartOf .
+rcc:ntpp rdfs:subPropertyOf ex:isPartOf .
+rcc:eq   rdfs:subPropertyOf ex:isPartOf .

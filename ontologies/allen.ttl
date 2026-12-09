@@ -1,0 +1,101 @@
+# MODULE TEMPS :  intervalles et 13 relations d'Allen
+# Les règles (inverses, compositions) sont dans rules/krr-robots.pie, section 2.
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:   <http://example.org/> .
+
+ex:Interval a rdfs:Class ;
+    rdfs:label "intervalle";
+    rdfs:comment "On définit une période de temps. Un moment très court comme une photo en fait partie.".
+
+# Les 13 relations d'Allen:
+
+ex:before a rdf:Property ;
+    rdfs:label "avant";
+    rdfs:comment "A finit puis B commence plus tard. Son inverse est after.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:precedes .
+
+ex:after a rdf:Property ;
+    rdfs:label "après";
+    rdfs:comment "A commence après la fin de B. Son inverse est before.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval .
+
+ex:meets a rdf:Property ;
+    rdfs:label "juste avant";
+    rdfs:comment "A finit exactement quand B commence. Son inverse est metBy.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:precedes .
+
+ex:metBy a rdf:Property ;
+    rdfs:label "juste après";
+    rdfs:comment "A commence exactement quand B finit. Son inverse est meets.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval .
+
+ex:overlaps a rdf:Property ;
+    rdfs:label "chevauche";
+    rdfs:comment "A commence avant B et finit pendant B. Son inverse est overlappedBy.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:overlappedBy a rdf:Property ;
+    rdfs:label "est chevauché par";
+    rdfs:comment "A commence pendant B et finit après B. Son inverse est overlaps.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:starts a rdf:Property ;
+    rdfs:label "commence";
+    rdfs:comment "A et B commencent ensemble ; A finit avant. Son inverse est startedBy.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:startedBy a rdf:Property ;
+    rdfs:label "est commencé par";
+    rdfs:comment "A et B commencent ensemble ; A finit après. Son inverse est starts.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:during a rdf:Property ;
+    rdfs:label "pendant";
+    rdfs:comment "A est entièrement à l'intérieur de B. Son inverse est contains.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:contains a rdf:Property ;
+    rdfs:label "contient";
+    rdfs:comment "B est entièrement à l'intérieur de A. Son inverse est during.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:finishes a rdf:Property ;
+    rdfs:label "termine";
+    rdfs:comment "A et B finissent ensemble ; A commence après. Son inverse est finishedBy.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:finishedBy a rdf:Property ;
+    rdfs:label "est terminé par";
+    rdfs:comment "A et B finissent ensemble ; A commence avant. Son inverse est finishes.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+ex:equals a rdf:Property ;
+    rdfs:label "égale";
+    rdfs:comment "A et B ont le même début et la même fin.";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval ;
+    rdfs:subPropertyOf ex:coOccursWith .
+
+# Deux relations "résumé". Puisqu'une règle ne peut pas exprimer le "ou", on a défini 2 
+# relations qui permettent de représenter le "ou". Chaque rdfs:subPropertyOf ci-dessus
+# joue le rôle d'une règle : "A avant B => A précède B", etc.
+ex:precedes a rdf:Property ;
+    rdfs:label "précède";
+    rdfs:comment "Avant ou juste avant (relation résumé).";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval .
+
+ex:coOccursWith a rdf:Property ;
+    rdfs:label "en même temps que";
+    rdfs:comment "A et B ont au moins un moment en commun (relation résumé).";
+    rdfs:domain ex:Interval ; rdfs:range ex:Interval .

@@ -1,0 +1,121 @@
+# MODULE MACHINES
+@prefix az: <https://w3id.org/people/az/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix mont: <http://purl.org/machine/ontology/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix s4syst: <https://saref.etsi.org/saref4syst/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+mont: a owl:Ontology;
+      owl:imports s4syst: ;
+      rdfs:label "Mobile robot ontology";
+      dct:title "The mobile robot ontology";
+      dct:created "2026-11-02T07:42:42+01:00"^^xsd:dateTime;
+      dct:creator az:me .
+
+mont:Machine a rdfs:Class;
+    rdfs:subClassOf s4syst:System;
+    rdfs:label "machine" ;
+    rdfs:comment "Tout équipement qui réalise des fonctions." .
+
+mont:Robot a rdfs:Class;
+    rdfs:subClassOf mont:Machine;
+    rdfs:label  "robot" ;
+    rdfs:comment "Machine qui fait seule une tâche qu'un humain pourrait faire." .
+
+mont:RoboticArm a rdfs:Class;
+    rdfs:subClassOf mont:Robot;
+    rdfs:label "bras robotique" ;
+    rdfs:comment "Robot qui prend et pose des objets.".
+
+mont:MobileMachine a rdfs:Class;
+    rdfs:subClassOf mont:Machine;
+    rdfs:label "machine mobile" ;
+    rdfs:comment "Machine qui peut changer de lieu.".
+
+mont:StaticMachine a rdfs:Class;
+    rdfs:subClassOf mont:Machine;
+    rdfs:label "machine fixe" ;
+    rdfs:comment "Machine qui reste toujours au même endroit." .
+
+mont:MobileRobot a rdfs:Class;
+    rdfs:subClassOf mont:Robot, mont:MobileMachine;
+    rdfs:label "robot mobile";
+    rdfs:comment "Robot qui peut se déplacer (ex : un robot de transport). Déduit.".
+
+mont:ProductionLine a rdfs:Class;
+    rdfs:subClassOf mont:Machine;
+    rdfs:label "ligne de production" ;
+    rdfs:comment "Des machines placées les unes après les autres.".
+
+mont:hasInputMachine a rdf:Property;
+    rdfs:domain mont:ProductionLine; rdfs:range mont:Machine;
+    rdfs:label "has input machine", "a pour première machine";
+    rdfs:comment "La première machine de la ligne.".
+
+mont:hasOutputMachine a rdf:Property;
+    rdfs:domain mont:ProductionLine; rdfs:range mont:Machine;
+    rdfs:label "a pour dernière machine";
+    rdfs:comment "La dernière machine de la ligne.".
+
+mont:PickingRobot a rdfs:Class ;
+    rdfs:subClassOf mont:Robot ;
+    rdfs:label "robot preneur";
+    rdfs:comment "Robot qui sait saisir des objets. Déduit.".
+
+# Un bras robotique sait forcément saisir.
+mont:RoboticArm rdfs:subClassOf mont:PickingRobot .
+
+mont:Tool a rdfs:Class ;
+    rdfs:label "outil";
+    rdfs:comment "Objet utile que l'on peut prendre et poser." .
+
+mont:Product a rdfs:Class ;
+    rdfs:label "produit" ;
+    rdfs:comment "Ce que la ligne manipule ou fabrique.".
+
+mont:InputArea a rdfs:Class ;
+    rdfs:subClassOf s4syst:ConnectionPoint ;
+    rdfs:label "entrée";
+    rdfs:comment "Endroit où arrivent les produits ; c'est un point de connexion." .
+
+mont:OutputArea a rdfs:Class ;
+    rdfs:subClassOf s4syst:ConnectionPoint ;
+    rdfs:label "sortie" ;
+    rdfs:comment "Endroit d'où repartent les produits ; c'est un point de connexion." .
+
+mont:hasMachine a rdf:Property ;
+    rdfs:domain mont:ProductionLine ; rdfs:range mont:Machine ;
+    rdfs:label "a pour machine" ;
+    rdfs:comment "Une machine qui fait partie de la ligne." .
+
+mont:hasInputMachine  rdfs:subPropertyOf mont:hasMachine .
+mont:hasOutputMachine rdfs:subPropertyOf mont:hasMachine .
+
+mont:hasInputArea a rdf:Property ;
+    rdfs:domain mont:Machine ; rdfs:range mont:InputArea ;
+    rdfs:label "a pour entrée" ;
+    rdfs:comment "L'entrée de la machine." .
+
+mont:hasOutputArea a rdf:Property ;
+    rdfs:domain mont:Machine ; rdfs:range mont:OutputArea ;
+    rdfs:label "a pour sortie" ;
+    rdfs:comment "La sortie de la machine." .
+
+mont:isDirectlyDownstreamTo a rdf:Property ;
+    rdfs:subPropertyOf mont:isDownstreamTo ;
+    rdfs:domain mont:Machine ; rdfs:range mont:Machine ;
+    rdfs:label "vient juste après" ;
+    rdfs:comment "Vient juste après dans la ligne.".
+
+mont:isDownstreamTo a rdf:Property ;
+    rdfs:domain mont:Machine ; rdfs:range mont:Machine ;
+    rdfs:label "vient après" ;
+    rdfs:comment "Vient après dans la ligne, directement ou non." .
+
+mont:feeds a rdf:Property ;
+    rdfs:domain mont:OutputArea ; rdfs:range mont:InputArea ;
+    rdfs:label "est reliée à";
+    rdfs:comment "Cette sortie est reliée à cette entrée. Déduit.".
